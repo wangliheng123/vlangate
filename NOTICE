@@ -1,0 +1,14 @@
+VLANGate
+Copyright 2026 VLANGate contributors.
+
+This product includes software developed by the VLANGate contributors and is
+made available under the Apache License, Version 2.0. The full license text is
+provided in the LICENSE file.
+
+VLANGate is an independent project. It is not affiliated with, sponsored by,
+or endorsed by OpenVPN Inc. OpenVPN® is a registered trademark of OpenVPN Inc.
+
+Runtime components invoked or used by VLANGate (including OpenVPN Community
+Edition, Easy-RSA, the Linux kernel, iproute2, nftables, and optional reverse
+proxies) are separate projects and are not relicensed by VLANGate. See
+THIRD_PARTY_NOTICES.md and each upstream distribution for applicable notices.

@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: true
+      - name: Verify tag matches VERSION
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          FILE_VERSION="$(tr -d '\n' < VERSION)"
+          test "$TAG" = "$FILE_VERSION" || {
+            echo "Tag $TAG does not match VERSION $FILE_VERSION" >&2
+            exit 1
+          }
+      - name: Verify source and run tests before release
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l cmd internal)"
+          go test ./...
+          go test -race ./...
+          go vet ./...
+          make check-shell
+          make check-source
+      - name: Test and build release assets
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '\n' < VERSION)"
+          mkdir -p dist
+          for ARCH in amd64 arm64; do
+            OUT="dist/ovpn-mt-linux-${ARCH}"
+            CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" \
+              go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" \
+              -o "$OUT" ./cmd/ovpn-mt
+            chmod 0755 "$OUT"
+            STAGE="dist/stage-${ARCH}"
+            mkdir -p "$STAGE/bin"
+            install -m 0755 "$OUT" "$STAGE/bin/ovpn-mt-linux-${ARCH}"
+            install -m 0755 "$OUT" "$STAGE/ovpn-mt"
+            install -m 0644 LICENSE NOTICE VERSION README.md README_CN.md README_OPENEULER_24.03.md THIRD_PARTY_NOTICES.md "$STAGE/"
+            cp -a config scripts systemd deploy docs "$STAGE/"
+            tar -C "$STAGE" -czf "dist/vlangate-${VERSION}-linux-${ARCH}.tar.gz" .
+            rm -rf "$STAGE"
+          done
+          (cd dist && sha256sum ./*.tar.gz ./ovpn-mt-linux-* > SHA256SUMS)
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/vlangate-*-linux-*.tar.gz
+            dist/ovpn-mt-linux-*
+            dist/SHA256SUMS

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use VLANGate in research, infrastructure, or publications, please cite this repository."
+title: "VLANGate: Multi-Tenant VPN Network Gateway"
+version: 0.1.0
+type: software
+repository-code: "https://github.com/wangliheng123/vlangate"
+license: Apache-2.0
+authors:
+  - name: "wangliheng123"
+    affiliation: "VLANGate project maintainer"

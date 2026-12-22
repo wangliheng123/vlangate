@@ -1,0 +1,30 @@
+[Unit]
+Description=OpenVPN Multi-Tenant Controller and User Portal
+Wants=network-online.target
+After=network-online.target nftables.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/local/sbin/ovpn-mt serve -config /etc/ovpn-multitenant/config.json
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=20s
+LimitNOFILE=65536
+
+# IMPORTANT: the controller creates iproute2 named network-namespace bind mounts.
+# It must run in the host mount namespace so /run/netns entries are visible
+# to systemd tenant units and the host. Keep this service restricted to trusted
+# administrators. A hardened deployment should move privileged network operations
+# to a dedicated helper exposed over a restricted Unix socket.
+PrivateTmp=false
+PrivateMounts=no
+ProtectSystem=no
+ProtectHome=no
+
+[Install]
+WantedBy=multi-user.target

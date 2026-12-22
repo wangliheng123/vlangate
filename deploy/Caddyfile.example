@@ -1,0 +1,6 @@
+vpn.example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8088 {
+        header_up X-Real-IP {remote_host}
+    }
+}

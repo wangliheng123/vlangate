@@ -1,0 +1,41 @@
+# Go build/test outputs
+/bin/
+/dist/
+*.test
+*.out
+coverage.out
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Runtime state and credentials: NEVER commit these
+.env
+.env.*
+!.env.example
+*.ovpn
+*.p12
+*.pfx
+*.key
+*.pem
+*.crt
+*.cer
+*.csr
+*.der
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+setup.token
+state.json
+pki/
+private/
+certs/
+
+# Local install/config artifacts
+config/config.local.json
+config/config.production.json
